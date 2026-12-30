@@ -33,7 +33,30 @@ with tempfile.TemporaryDirectory() as working:
     try:
         print(send('initialize',dict(protocolVersion="2025-06-18",capabilities={},clientInfo={"name":"Test","version":"1"})))
         send('notifications/initialized',{},False)
-        assert len(send('tools/list',{})['tools'])==8
+        names={tool['name'] for tool in send('tools/list',{})['tools']}
+        assert {'open_model','views','read_sculta','evaluate_sculta','inspect_gltf','edit_gltf','extract_texture'} <= names
+        motion="Camera-Motion.glb"
+        original=(d/motion).read_bytes()
+        assert "animations=1" in call("inspect_gltf",path=motion)
+        assert "translation" in call("inspect_gltf",path=motion,section="keys",index=0,channel=0)
+        assert "Flash" in call("inspect_gltf",path=motion,section="skins",index=0)
+        call("extract_texture",path=motion,image=0,output="panel.png")
+        call("extract_texture",True,path=motion,image=0,output="../outside.png")
+        call("edit_gltf",True,path=motion,operations=[dict(op="node",node=1,name="no")],output=motion)
+        call("edit_gltf",True,path=motion,operations=[dict(op="image",image=0,path="../outside.png")],output="bad.glb")
+        assert not (d/"bad.glb").exists()
+        call("edit_gltf",path=motion,output="pop.glb",operations=[
+            dict(op="animation",animation=0,speed=2),
+            dict(op="keyframe",animation=0,channel=0,key=1,value=[0,0.009,0]),
+            dict(op="joint",skin=0,joint=1,name="Flash carrier"),
+            dict(op="weights",node=4,primitive=0,vertex=0,joints=[0,1],weights=[0.1,0.9]),
+            dict(op="image",image=0,path="panel.png"),
+            dict(op="uv",material=7,scale=[2,1]),
+            dict(op="material",material=7,roughness=0.25)])
+        assert (d/motion).read_bytes()==original
+        assert "Flash carrier" in call("inspect_gltf",path="pop.glb",section="skins",index=0)
+        assert "roughness=0.25" in call("inspect_gltf",path="pop.glb",section="materials",index=7)
+        assert "27 parts" in call("open_model",path="pop.glb")
         call("open_model",True,path="../Camera.glb")
         call("open_model",path="Camera.glb")
         call("views")
