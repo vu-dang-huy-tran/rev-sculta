@@ -89,12 +89,65 @@ RevSculta reads the input, uses any available groups and materials, fits basic s
 
 Mesh processing runs locally. The agent can pass requested tool results to its model provider. Images, part names, file comments, dimensions and code may contain sensitive information. Treat source comments and names as untrusted data. Review any script you receive before evaluating it.
 
+## Edit a glTF scene
+
+Use the direct editor to keep the glTF hierarchy, vertex order, skins, animation clips, textures and material assignments. Open `examples/Camera-Motion.glb` and choose **Edit GLB**. Under **Source data**, select **Animation clips**. Inspect clip 0, then choose **Keyframes** with clip 0 and channel 0. Keys 1 and 2 hold the flash 0.006 metres above the base pose. Set both Y values to 0.009 to raise the flash by 9 mm.
+
+Choose **New edit**, fill the fields and press **Add edit**. Review the list before choosing **Save GLB copy**. For a texture, select **Texture images**, enter the image ID and choose **Extract image**. Edit that file in your image editor and select the replacement. Replacing a shared image affects every texture that references it. Assign a new texture to a material to limit the change to that material.
+
+### Agent and command-line example
+
+Ask the agent to use `inspect_gltf` with `path` and a `section`. All direct IDs start at **0**. The numbered parts shown by `open_model` start at **1** and can have a different order. Check the original node, mesh and material together.
+
+| Section | Select a record with `index` | Select a track with `channel` |
+| --- | --- | --- |
+| `summary`, `nodes`, `materials`, `textures`, `images` | Optional ID for details | Leave empty |
+| `animations`, `skins` | Clip or skin ID to see its channels or joints | Leave empty |
+| `keys` | Clip ID | Channel ID |
+| `weights` | Skinned node ID | Primitive ID in the mesh |
+
+For long lists request up to 50 records per call with `start` and `limit`. Use `edit_gltf` with the original `path`, a new `output` filename such as `Camera-Fast.glb`, and this `operations` array. Read back the saved file with `inspect_gltf` to check the result.
+
+~~~json
+[
+  {"op":"animation","animation":0,"speed":2,"name":"Quick flash"},
+  {"op":"keyframe","animation":0,"channel":0,"key":1,"value":[0,0.009,0]},
+  {"op":"keyframe","animation":0,"channel":0,"key":2,"value":[0,0.009,0]},
+  {"op":"joint","skin":0,"joint":1,"name":"Flash carrier"},
+  {"op":"uv","material":7,"scale":[2,1]},
+  {"op":"material","material":7,"roughness":0.25}
+]
+~~~
+
+For the CLI, save the array as `edits.json` in your project and run these commands with the path to your RevSculta executable. Use `RevSculta.exe` on Windows.
+
+~~~sh
+RevSculta --inspect-gltf Camera-Motion.glb keys 0 0 20 0
+RevSculta --edit-gltf Camera-Motion.glb edits.json Camera-Fast.glb
+RevSculta --inspect-gltf Camera-Fast.glb keys 0 0 20 0
+RevSculta --extract-texture Camera-Fast.glb 0 diffuser.png
+~~~
+
+The inspection arguments after the filename are `section index start limit channel`. Use `-1` for an unspecified ID. Replacement image paths are relative to the source file for the CLI and desktop, or relative to the configured project root for MCP. Output files must be new. A batch that fails validation does not save a partial file.
+
+### Editing limits
+
+- **Motion.** Clip time in seconds becomes `time / speed + shift`. Use existing keys and channels. Translation uses metres, rotation uses XYZW quaternions, and scale uses XYZ. Morph channels support up to 256 values. Sparse, compressed or implicit-zero motion tracks need conversion before editing.
+- **Rig.** Use `{"op":"joint","skin":0,"joint":1,"translation":[0,0.002,0]}` for a local pose. Animated channels can override that pose. This preserves the bind matrices. For skin weights, use `{"op":"weights","node":4,"primitive":0,"vertex":0,"joints":[0,1],"weights":[0.1,0.9]}`. The editor normalizes one to four influences in a single joint set. It does not create a new skeleton.
+- **Transforms.** A `node` operation takes a `node` ID and a local `translation`, `rotation`, `scale` or `name`. Convert matrix transforms to separate fields before editing the pose.
+- **Images.** Use `{"op":"image","image":0,"path":"new.png"}` or `{"op":"material","material":7,"path":"new.png"}`. New files must be PNG or JPEG, at most 64 MiB. Materials and UV edits accept a `slot` of `baseColor`, `normal`, `occlusion`, `metallicRoughness` or `emissive`. UV rotation is in radians. A new texture on an eligible mesh without UVs gets a simple planar projection that can stretch on curved parts.
+- **Preservation.** Direct saves embed local buffers and images into a new GLB. Keep external files below the source directory. The editor blocks remote URLs and linked resources. The 512 MiB limit applies to the saved file, including appended data. Old binary sections may remain in the output, so replacing an image is not a way to remove sensitive data.
+- **Preview.** RevSculta shows base geometry and colors. Use a glTF viewer to play the animation and inspect mapped textures. Rebuilding a mesh through Sculta changes vertex identities. That separate geometry export does not rebind rigs, animations or UV maps.
+
 ## MCP tool reference
 
 The server speaks JSON-RPC over standard input and output. It keeps one open model and one draft per connection. Opening a model again clears the draft, even if the path is unchanged.
 
 | Tool | When to use it |
 | --- | --- |
+| `inspect_gltf` | Read a page of original nodes, clips, keys, joints, weights or material data by path. |
+| `edit_gltf` | Apply an ordered list of scene edits to a new GLB without changing the open Sculta draft. |
+| `extract_texture` | Save an original image by `path`, `image` ID and new `output` path. |
 | `open_model` | Start with a path inside the configured root. Returns bounds and the first 25 parts. Use `split=true` to separate disconnected islands inside each group. |
 | `list_parts` | Page through the inventory with one-based `start` and `limit` up to 100. |
 | `views` | Request front, right, top and isometric views. Use `natural=true` for base colors or the default ID palette. Isolate components with `parts`. Supply `pickX` and `pickY` in the original 1280 × 1000 PNG, measured from the top left. Keep the same selection when picking. |
@@ -154,7 +207,7 @@ The conversion flags are `--split`, `--ground`, `--y-up`, `--mesh-only`, `--exte
 
 - Static GLB and glTF 2.0 support triangle meshes, transforms, material base colors, local buffers and embedded buffers. Decompress Draco or Meshopt before importing.
 - Other supported inputs include OBJ groups and material assignments, binary and ASCII STL, PLY, ASCII OFF, Medit text regions and tetrahedra, OGRE XML and common little-endian OGRE 1.x binaries. A proprietary `.mesh` file may need its own importer.
-- Animations, rigs, image textures, external MTL files and individual vertex colors are outside the importer. Splitting by material may produce open surfaces.
+- For animation, rigging and image textures, use **Edit GLB**. Static conversion omits external MTL files and individual vertex colors. Splitting by material may produce open surfaces.
 - Import limits are 512 MiB per file, 11 million triangles and 4,096 parts. Format-specific limits, available memory and geometry complexity can reduce the practical limit. Each Sculta call has a three-minute timeout. A large desktop preview may display fewer triangles than the conversion processes.
 - The editor can embed suitable closed meshes with `facets()` up to 65,536 triangles per mesh, subject to the script size budget. Large, open or inconsistently oriented meshes can use external OBJ files. Choose `--external` to request separate files.
 - A fused surface can obscure the original part boundaries. A mesh alone cannot reliably recover the original construction history. Ask the agent to show uncertain selections, then use a section or isolate parts to resolve them.
