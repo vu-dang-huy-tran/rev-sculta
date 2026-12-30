@@ -1,0 +1,88 @@
+WEBVTT
+
+00:00:00.250 --> 00:00:02.880
+This camera has 27 parts.
+
+00:00:03.030 --> 00:00:04.640
+None of them have names.
+
+00:00:04.800 --> 00:00:07.440
+So how do you tell an AI agent
+
+00:00:07.500 --> 00:00:09.240
+to make the flash bigger?
+
+00:00:09.500 --> 00:00:13.630
+With RevSculta, you can ask Codex or Claude Code
+
+00:00:13.700 --> 00:00:17.420
+to inspect the model and turn the parts into editable code.
+
+00:00:18.720 --> 00:00:21.200
+First, connect RevSculta
+
+00:00:21.250 --> 00:00:23.360
+to the folder that holds your model.
+
+00:00:23.650 --> 00:00:26.240
+Reopen that folder in your agent,
+
+00:00:26.270 --> 00:00:28.960
+and ask for a 20% larger flash.
+
+00:00:29.590 --> 00:00:32.880
+Through MCP, the agent can request four views,
+
+00:00:33.000 --> 00:00:36.430
+then pick a point to find the part underneath.
+
+00:00:37.650 --> 00:00:40.500
+See that pale rectangle on the left?
+
+00:00:40.640 --> 00:00:42.180
+That’s the diffuser.
+
+00:00:42.680 --> 00:00:45.210
+The dark window on the right is the viewfinder.
+
+00:00:45.350 --> 00:00:47.270
+We want to leave that alone.
+
+00:00:48.310 --> 00:00:51.250
+The agent groups the diffuser with its frame,
+
+00:00:51.370 --> 00:00:54.480
+and gives them one shared scale factor in Sculta.
+
+00:00:55.080 --> 00:00:58.710
+Change that value from one to one point two,
+
+00:00:58.820 --> 00:01:01.170
+and watch both pieces grow together.
+
+00:01:02.280 --> 00:01:04.420
+RevSculta checks the result
+
+00:01:04.480 --> 00:01:06.970
+and saves a new model alongside the script.
+
+00:01:07.220 --> 00:01:09.140
+Now ask for a leather strap.
+
+00:01:09.280 --> 00:01:12.050
+The agent can build on the same design.
+
+00:01:14.350 --> 00:01:17.740
+What if the file is 300 megabytes?
+
+00:01:17.880 --> 00:01:20.820
+In a separate test, we used two boxes
+
+00:01:20.890 --> 00:01:24.530
+made of six million triangles.
+
+00:01:24.720 --> 00:01:26.840
+The mesh stayed on the computer.
+
+00:01:30.200 --> 00:01:33.650
+Try it with the sample camera, and make it yours.
