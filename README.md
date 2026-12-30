@@ -6,9 +6,9 @@
 
 The sample camera has 27 parts and no part names. RevSculta lets your agent inspect the model from four angles, pick the pale rectangle on the front, and measure the pieces behind it. The agent identifies the flash, groups its frame and diffuser, and writes a single parameter you can change again later.
 
-[![Watch the RevSculta walkthrough. A wireframe camera turns into an editable solid model.](docs/media/poster.png)](docs/media/RevSculta.mp4)
+https://github.com/user-attachments/assets/bfda413c-7b6d-4e87-9f82-9c52804016be
 
-**[Watch the 94-second demo](docs/media/RevSculta.mp4)** · [Transcript](docs/Walkthrough.md) · [English captions](docs/media/RevSculta.en.vtt) · [User guide and MCP reference](docs/Guide.md)
+**[Download the 1080p demo](https://raw.githubusercontent.com/vu-dang-huy-tran/rev-sculta/main/docs/media/RevSculta.mp4)** · [Transcript](docs/Walkthrough.md) · [English captions](docs/media/RevSculta.en.vtt) · [User guide and MCP reference](docs/Guide.md)
 
 ## How to install with Codex or Claude Code
 
