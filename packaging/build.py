@@ -93,7 +93,7 @@ def sign(app):
         print("Cross-published macOS bundle. Build on a Mac for ad-hoc signing and verification.")
         return
     # Sign native code from the inside out. The final bundle signature
-    # covers the app host and seals the managed assemblies and resources.
+    # covers the single-file app host and seals the resources.
     command = ["codesign", "--force", "--sign", "-", "--timestamp=none"]
     for path in sorted((app / "Contents/MacOS").rglob("*")):
         if path.is_file() and executable(path) and path.name != NAME:
@@ -139,14 +139,20 @@ def build(target, no_restore):
         command = ["dotnet", "publish", PROJECT, "-c", "Release", "-r", target,
                    "--self-contained", "true", "-p:PublishTrimmed=false", "-p:DebugType=None",
                    "-o", program]
+        if mac:
+            # Keep managed assemblies inside the .NET host. Everything under
+            # Contents/MacOS must be independently signable native code.
+            command.extend(["-p:PublishSingleFile=true", "-p:EnableSingleFileAnalyzer=false"])
         if no_restore:
             command.append("--no-restore")
         subprocess.run(command, cwd=ROOT, check=True)
         install(target, program / "engine")
-        for required in (NAME, "RevSculta.dll", "Guide.md", "examples/Camera-Unnamed.glb",
+        for required in (NAME, "Guide.md", "examples/Camera-Unnamed.glb",
                          "engine/LICENSE-sculta.txt", "engine/sculta"):
             if not (program / required).is_file():
                 raise FileNotFoundError(program / required)
+        if not mac and not (program / "RevSculta.dll").is_file():
+            raise FileNotFoundError(program / "RevSculta.dll")
         for path in program.rglob("*"):
             if path.is_file() and executable(path):
                 path.chmod(0o755)
@@ -156,6 +162,13 @@ def build(target, no_restore):
             mac_bundle(app, frames)
             shutil.copyfile(program / "Guide.md", stage / "Guide.md")
             shutil.copytree(program / "examples", stage / "examples")
+            (program / "engine/sculta").rename(program / "sculta")
+            resources = app / "Contents/Resources"
+            for entry in list(program.iterdir()):
+                if entry.is_dir() or not executable(entry):
+                    entry.rename(resources / entry.name)
+            if any(resources.glob("*.dll")):
+                raise RuntimeError("Managed assemblies were not bundled in the app host")
             sign(app)
         else:
             (program / "RevSculta.png").write_bytes(frames[max(frames)])
