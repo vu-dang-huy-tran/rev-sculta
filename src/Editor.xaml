@@ -1,0 +1,51 @@
+<Window x:Class="RevSculta.Editor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:RevSculta"
+        Width="1140" Height="754" MinWidth="860" MinHeight="540" Style="{StaticResource Frame}"
+        WindowStartupLocation="CenterOwner" Closing="ConfirmClose" PreviewKeyDown="KeyPressed">
+    <Grid x:Name="Page" Background="#F3F5F9">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="74"/><RowDefinition/><RowDefinition Height="62"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1" Background="White">
+            <DockPanel Margin="20,0" VerticalAlignment="Center">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button ToolTip="Open project folder" Style="{StaticResource Icon}" Content="&#xE8DA;" Click="FolderClicked" Margin="0,0,9,0"/>
+                    <Button ToolTip="Copy editable Sculta code to the clipboard. Large mesh arrays are omitted." Content="Copy for LLM" Click="CopyClicked" Margin="0,0,9,0"/>
+                    <Button Content="Save" ToolTip="Save script (Ctrl+S)" Click="SaveClicked"/>
+                    <Button Content="Preview" ToolTip="Validate the code and update the preview (F5)" Click="PreviewClicked" Margin="9,0"/>
+                    <Button Style="{StaticResource Primary}" Content="Export…" Click="ExportClicked"/>
+                </StackPanel>
+                <Image Width="30" Height="34" Source="{StaticResource Logo}" Margin="0,0,12,0"/>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="Sculta editor" Style="{StaticResource Title}"/>
+                    <TextBlock Name="Location" Style="{StaticResource Sub}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="1" Margin="16,16,16,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.06*" MinWidth="330"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*" MinWidth="285"/></Grid.ColumnDefinitions>
+            <Border Background="#162236" CornerRadius="9" Padding="4,10,0,10">
+                <TextBox Name="Code" AcceptsReturn="True" AcceptsTab="True" Background="Transparent" Foreground="#E3EEFF"
+                         CaretBrush="White" VerticalContentAlignment="Top" BorderThickness="0" FontFamily="Cascadia Mono,Consolas" FontSize="13"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextChanged="Changed" SpellCheck.IsEnabled="False"/>
+            </Border>
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent"/>
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel Margin="14,0" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Link}" DockPanel.Dock="Right" Content="Reset view" Click="ResetView"/>
+                        <TextBlock Text="3D preview" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <local:OrbitView x:Name="View" Grid.Row="1"/>
+                    <TextBlock Margin="14,12" Grid.Row="2" TextWrapping="Wrap" Style="{StaticResource Sub}"
+                               Text="Edit the dimensions in the code and press F5. Use rot() to rotate a part and move() to reposition it. Use a period for decimals."/>
+                </Grid>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="2" VerticalAlignment="Center" Margin="20,0">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Validation report" Click="DetailsClicked"/>
+            <TextBlock Name="Status" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+        </DockPanel>
+    </Grid>
+</Window>
