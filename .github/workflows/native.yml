@@ -7,6 +7,11 @@ on:
         description: Publish verified packages as v1.0.0
         type: boolean
         default: false
+      arm_host:
+        description: Apple Silicon host (Intel cross-build verifies signatures and architecture only)
+        type: choice
+        default: macos-26
+        options: [macos-26, macos-15, macos-15-intel]
   push:
     branches: [main]
     paths-ignore: ['README.md', 'docs/media/**']
@@ -21,7 +26,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {rid: osx-arm64, os: macos-15}
+          - rid: osx-arm64
+            os: ${{ inputs.arm_host || 'macos-26' }}
           - {rid: osx-x64, os: macos-15-intel}
           - {rid: linux-x64, os: ubuntu-24.04}
           - {rid: linux-arm64, os: ubuntu-24.04-arm}
@@ -29,13 +35,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Build Windows and run the WPF and MCP tests
@@ -55,6 +61,17 @@ jobs:
             ditto -x -k dist/*.zip .build/check
             codesign --verify --deep --strict .build/check/RevSculta.app
             app=.build/check/RevSculta.app/Contents/MacOS/RevSculta
+            arch=x86_64
+            if [[ "${{ matrix.rid }}" == osx-arm64 ]]; then arch=arm64; fi
+            for binary in "$(dirname "$app")"/*; do
+              lipo "$binary" -verify_arch "$arch"
+              codesign --verify --strict "$binary"
+            done
+            if [[ "$arch" == arm64 && "${{ matrix.os }}" == macos-15-intel ]]; then
+              echo "::notice::Signed ARM64 cross-build on Intel. Native runtime tests require Apple Silicon."
+              exit 0
+            fi
+            test "$(uname -m)" = "$arch"
             "$app" --check-desktop .build
           else
             if ! command -v xvfb-run || ! command -v Xvfb || ! command -v xauth; then
@@ -68,7 +85,7 @@ jobs:
           python3 tests/portable.py "$app"
           python3 tests/mcp.py "$app"
           python3 tests/camera_demo.py "$app"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: RevSculta-${{ matrix.rid }}
           if-no-files-found: error
@@ -83,20 +100,28 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: packages
           pattern: RevSculta-*
           merge-multiple: true
-      - name: Publish the tested binaries
+      - name: Publish the verified packages
         env:
           GH_TOKEN: ${{ github.token }}
+          ARM_HOST: ${{ inputs.arm_host }}
         working-directory: packages
         run: |
-          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 5
+          set -euo pipefail
+          for file in RevSculta-osx-{arm64,x64}.zip RevSculta-linux-{arm64,x64}.tar.gz RevSculta-Windows-x64.zip; do
+            test -s "$file"
+          done
           sha256sum *.zip *.tar.gz > SHA256SUMS.txt
+          note=""
+          if [[ "$ARM_HOST" == macos-15-intel ]]; then
+            note=" The Apple Silicon package was cross-built on Intel and checked for ARM64 architecture and valid signatures. It was not run on Apple Silicon."
+          fi
           gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "RevSculta 1.0.0 for macOS, Linux and Windows" \
-            --notes "Turn meshes into editable Sculta code with your agent. Includes the native desktop editor, MCP server, Sculta 0.6.0 and camera examples. Choose arm64 for Apple Silicon or ARM Linux. Choose x64 for Intel Macs, x86-64 Linux or Windows. Mac apps are ad-hoc signed and not notarized. Windows builds are unsigned." \
+            --notes "Turn meshes into editable Sculta code with your agent. Includes the native desktop editor, MCP server, Sculta 0.6.0 and camera examples. Choose arm64 for Apple Silicon or ARM Linux. Choose x64 for Intel Macs, x86-64 Linux or Windows. Mac apps are ad-hoc signed and not notarized. Windows builds are unsigned.$note" \
             *.tar.gz *.zip SHA256SUMS.txt
 
