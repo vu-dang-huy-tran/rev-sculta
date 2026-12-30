@@ -55,6 +55,8 @@
                 <TextBlock Grid.Column="1" Text="Mesh to Sculta code" Foreground="#627491" Margin="26,0,10,0"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 <StackPanel Grid.Column="2" Spacing="12" Orientation="Horizontal">
+                    <Button x:Name="AssetButton" Click="EditAsset" Content="Edit GLB" IsEnabled="False"
+                            ToolTip.Tip="Edit animations, rigging, textures and nodes in a copy of the original GLB or glTF"/>
                     <Button Content="Open file" Click="OpenClicked"/>
                     <Button Classes="primary" x:Name="Create" Content="Create project  →" Click="CreateClicked"/>
                 </StackPanel>

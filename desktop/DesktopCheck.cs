@@ -26,6 +26,11 @@ internal static class DesktopCheck
             var list=home.FindControl<ListBox>("Parts")!;
             if (list.ItemCount!=27) throw new Exception($"Expected 27 camera parts. Got {list.ItemCount}.");
             Capture(home,"desktop.png");
+            var assetWindow=new AssetEditor(Path.Combine(Engine.Examples,"Camera-Motion.glb")) { ShowActivated=false,ShowInTaskbar=false };
+            assetWindow.Show(home);
+            await Task.Delay(750);
+            Capture(assetWindow,"glb.png");
+            assetWindow.Close();
             home.FindControl<OrbitView>("Viewport")!.Zoom(1.25);
             list.SelectedIndex=4;
             await Task.Delay(180);

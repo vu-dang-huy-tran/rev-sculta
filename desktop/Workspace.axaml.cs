@@ -155,6 +155,7 @@ internal sealed partial class Workspace : Window
         try
         {
             model=original=await Task.Run(()=>Model.Open(path ?? Sample));
+            AssetButton.IsEnabled=model.IsGltf;
             Split.IsChecked=Ground.IsChecked=false;
             ScaleInput.Text="1";
             Axis.SelectedIndex=model.IsGltf ? 1 : 0;
@@ -180,6 +181,13 @@ internal sealed partial class Workspace : Window
         finally { SetBusy(false); }
         Refresh(true); RefreshView();
         if (Split.IsChecked==true && model.Parts.Count==original.Parts.Count) Report("No additional loose parts found.");
+    }
+
+    async void EditAsset(object? sender,RoutedEventArgs e)
+    {
+        if (busy || original?.IsGltf!=true) return;
+        try { await new AssetEditor(original.Source).ShowDialog(this); }
+        catch(Exception ex) { await Error(ex); }
     }
 
     async Task Open()
