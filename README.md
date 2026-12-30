@@ -10,7 +10,34 @@ The sample camera has 27 parts and no part names. RevSculta lets your agent insp
 
 **[Watch the 94-second demo](docs/media/RevSculta.mp4)** · [Transcript](docs/Walkthrough.md) · [English captions](docs/media/RevSculta.en.vtt) · [User guide and MCP reference](docs/Guide.md)
 
-## Download
+## How to install with Codex or Claude Code
+
+Open the folder that contains your models in **Codex** or **Claude Code**. Give the agent this prompt in a local session with terminal access.
+
+~~~text
+Install https://github.com/vu-dang-huy-tran/rev-sculta for me.
+Use the latest release for my OS and CPU. Verify the download against
+SHA256SUMS.txt and extract it to a permanent location. Set up RevSculta
+as a local MCP server for this project. Preserve my existing MCP servers.
+Check that the server starts and lists open_model and views.
+~~~
+
+Let the agent finish setup, then **reopen the same project in a new session**. Review the project and approve the `revsculta` server if prompted. You can also [install it yourself](#manual-installation).
+
+## Which one do I use for a GLB?
+
+**Use RevSculta for an existing mesh.** Once MCP is connected, just tell your agent what to change.
+
+~~~text
+Open camera.glb with RevSculta. Find the flash, make it 20% larger
+and save the result in Camera_V2. Leave the original untouched.
+~~~
+
+Your agent starts RevSculta automatically. RevSculta reads the GLB locally and sends back views and measurements. The agent identifies the parts and edits their Sculta code. RevSculta runs the bundled **Sculta** engine to check the design and export it. You only need one MCP connection.
+
+Open `Camera_V2/Modell.glb` to see the result. Keep `Camera_V2/Modell.sculta` and its project folder for future edits. If you already have a `.sculta` script, you can edit it directly in RevSculta or run it with Sculta.
+
+## Manual installation
 
 Get the matching package from [GitHub Releases](https://github.com/vu-dang-huy-tran/rev-sculta/releases). Each package includes Sculta and the .NET runtime. [Build from source](#build-from-source) if you prefer.
 
@@ -24,10 +51,38 @@ Get the matching package from [GitHub Releases](https://github.com/vu-dang-huy-t
 
 Linux targets glibc distributions with X11 or XWayland for the editor. The MCP and conversion commands also run without a display. macOS builds are not notarized. See the [installation notes](docs/Guide.md) before first use.
 
+### Connect the MCP server
+
+In RevSculta, choose **Set up Codex / Claude** and select the existing project folder that contains your models. You can close the editor after setup.
+
+For terminal setup, run the command for your platform. Replace the sample folder with your project path. On Windows and Linux, run the command from the extracted `RevSculta` directory.
+
+~~~powershell
+# Windows (PowerShell)
+.\RevSculta.exe --setup "D:\Models\Camera" | Out-Host
+~~~
+
+~~~sh
+# macOS
+/Applications/RevSculta.app/Contents/MacOS/RevSculta --setup "$HOME/Models/Camera"
+
+# Linux
+./RevSculta --setup "$HOME/Models/Camera"
+~~~
+
+Setup registers the local command `RevSculta --mcp --root <project-folder>` using absolute paths in two project files.
+
+| Client | Configuration file | Server entry |
+| --- | --- | --- |
+| Codex | `.codex/config.toml` | `[mcp_servers.revsculta]` |
+| Claude Code | `.mcp.json` | `mcpServers.revsculta` |
+
+If a file already exists, setup leaves it unchanged and prints the entry to merge. Keep these machine-specific files out of version control. Reopen the project in a new session and ask the agent to list the RevSculta tools. You should see `open_model` and `views`.
+
 ## Try the camera
 
 1. Copy [Camera-Unnamed.glb](examples/Camera-Unnamed.glb) from `examples` into a new project folder.
-2. In RevSculta, click **Set up Codex / Claude** and select that folder.
+2. [Connect the MCP server](#connect-the-mcp-server) for that folder if you haven't already.
 3. Open the folder in a fresh Codex or Claude Code session. Approve the project and the `revsculta` server if prompted. Use a model that can inspect images.
 4. Give your agent this prompt.
 
