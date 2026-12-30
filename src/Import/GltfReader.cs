@@ -130,9 +130,9 @@ internal static class GltfReader
                 if (ext.GetString() is "KHR_draco_mesh_compression" or "EXT_meshopt_compression" or "KHR_meshopt_compression")
                     throw Compressed();
             if (Has(root, "skins") || Has(root, "animations"))
-                Warn("Only the static base geometry was imported. Skeletons and animations were skipped.");
+                Warn("This preview uses the base pose. Use Edit GLB or edit_gltf to preserve and edit skins and animations.");
             if (Has(root, "textures"))
-                Warn("Textures were skipped. Material base colors were preserved.");
+                Warn("The preview shows base colors. Use Edit GLB or edit_gltf to keep texture images and UVs.");
 
             if (root.TryGetProperty("scenes", out var scenes))
             {
