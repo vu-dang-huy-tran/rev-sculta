@@ -1,0 +1,17 @@
+ply
+format ascii 1.0
+comment Rechteck mit Farbwerten und vertauschter Koordinatenfolge
+element vertex 4
+property float z
+property uchar red
+property float y
+property double x
+element face 1
+property list uchar int vertex_indices
+property uchar material
+end_header
+0 255 0 0
+0 255 0 4
+0 255 3 4
+0 255 3 0
+4 0 1 2 3 0
