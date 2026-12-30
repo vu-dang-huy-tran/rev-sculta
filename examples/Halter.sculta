@@ -1,0 +1,4 @@
+units("mm")
+def kreis(x,y,r,n,a) = [(x+r*cos(a+2*pi*i/n), y+r*sin(a+2*pi*i/n)) for i in range(n)]
+platte = extrude2d([(-25,-20),(25,-20),(25,20),(-25,20)],-2.5,2.5,holes=[kreis(-14,0,4,24,0),kreis(14,0,4,24,0)]) | move(0,0,2.5)
+buchse = pipe(10,6,28,segs=32) | move(0,0,19)

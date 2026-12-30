@@ -1,0 +1,78 @@
+units("mm")
+
+# Original camera parts
+def original_12() = box(114, 40, 70) | bevel(all, 7, segs=6) | move(0, 0, 35) | color(0.98, 0.55, 0.105, 1)
+def original_6() = box(112, 39, 9) | bevel(all, 3.8, segs=4) | move(0, 0, 4) | color(0.17, 0.19, 0.225, 1)
+def original_7() = box(114.6, 40.5, 23) | bevel(all, 5, segs=6) | move(0, 0, 62) | color(0.95, 0.93, 0.86, 1)
+def original_14() = box(20, 42, 45) | bevel(all, 5, segs=6) | move(-47, 0, 28) | color(0.21, 0.235, 0.27, 1)
+def original_22() = box(7, 16, 6) | bevel(all, 2, segs=3) | move(58, 0, 53) | color(0.46, 0.48, 0.48, 1)
+def original_23() = box(23, 17, 3) | bevel(all, 1, segs=2) | move(0, 0, 74) | color(0.69, 0.7, 0.69, 1)
+def original_24() = cyl(29, 6, segs=80) | rot(-90,0,0) | move(-1, -22, 31) | color(0.14, 0.15, 0.19, 1)
+def original_9() = cyl(27.5, 9, segs=80) | rot(-90,0,0) | move(-1, -29, 31) | color(0.82, 0.81, 0.76, 1)
+def original_10() = cyl(26, 12, segs=80) | rot(-90,0,0) | move(-1, -39, 31) | color(0.175, 0.2, 0.245, 1)
+def original_11() = cyl(24.4, 4, segs=80) | rot(-90,0,0) | move(-1, -47, 31) | color(0.26, 0.285, 0.32, 1)
+def original_1() = cyl(21.3, 1, segs=80) | rot(-90,0,0) | move(-1, -49.5, 31) | color(0.995, 0.59, 0.15, 1)
+def original_4() = cyl(20.3, 1, segs=80) | rot(-90,0,0) | move(-1, -50.5, 31) | color(0.095, 0.105, 0.145, 1)
+def original_16() = sphere(16, segs=64, rings=32) | scale(1,0.28,1) | move(-1, -51, 31) | color(0.11, 0.235, 0.32, 1)
+def original_15() = sphere(11, segs=64, rings=32) | scale(1,0.24,1) | move(-1, -53.6, 31) | color(0.055, 0.12, 0.215, 1)
+def original_13() = sphere(3.2, segs=24, rings=12) | scale(1,0.45,1) | move(-6, -55, 38) | color(0.69, 0.895, 0.96, 1)
+def original_18() = sphere(1.25, segs=16, rings=12) | move(-1, -55.5, 41) | color(0.91, 0.99, 1, 1)
+def original_26() = box(29, 9, 16) | bevel(all, 3, segs=4) | move(35, -20, 62) | color(0.115, 0.14, 0.18, 1)
+def original_27() = box(20, 4, 10) | bevel(all, 1.8, segs=3) | move(35, -24, 62) | color(0.24, 0.34, 0.4, 1)
+def original_21() = box(8, 1, 1.5) | move(31, -26, 65) | color(0.55, 0.72, 0.78, 1)
+def original_2() = revolve([(7,-2), (7,1.0000095), (6.8657379,1.5), (6.4989269,1.8660277), (5.9978542,2)], segs=48) | move(-38, 0, 78) | color(1, 0.255, 0.12, 1)
+def original_3() = cyl(9, 3, segs=48) | move(-38, 0, 75) | color(0.225, 0.23, 0.24, 1)
+def original_19() = cyl(12, 6, segs=64) | move(36, 0, 76) | color(0.165, 0.185, 0.2, 1)
+def original_20() = cyl(10, 0.99999458, segs=64) | move(36, 0, 79.5) | color(0.305, 0.32, 0.34, 1)
+def original_17() = box(1.5, 5, 0.60000271) | move(36, -6, 80.2) | color(1, 0.82, 0.44, 1)
+def original_25() = cyl(2.4, 2, segs=32) | rot(-90,0,0) | move(10, -20.5, 65) | color(0.95, 0.23, 0.12, 1)
+
+# Camera body
+body_shell = original_12() | group("Camera/Body")
+base_plate = original_6() | group("Camera/Body")
+top_cover = original_7() | group("Camera/Body")
+grip = original_14() | group("Camera/Body")
+strap_lug = original_22() | group("Camera/Body")
+hot_shoe = original_23() | group("Camera/Body")
+
+# Lens
+lens_mount = original_24() | group("Camera/Lens")
+lens_barrel = original_9() | group("Camera/Lens")
+focus_ring = original_10() | group("Camera/Lens")
+front_ring = original_11() | group("Camera/Lens")
+accent_ring = original_1() | group("Camera/Lens")
+aperture = original_4() | group("Camera/Lens")
+front_element = original_16() | group("Camera/Lens")
+inner_element = original_15() | group("Camera/Lens")
+lens_reflection = original_13() | group("Camera/Lens")
+lens_highlight = original_18() | group("Camera/Lens")
+
+# Viewfinder
+viewfinder_frame = original_26() | group("Camera/Viewfinder")
+viewfinder_glass = original_27() | group("Camera/Viewfinder")
+viewfinder_reflection = original_21() | group("Camera/Viewfinder")
+
+# Controls
+shutter_button = original_2() | group("Camera/Controls")
+shutter_ring = original_3() | group("Camera/Controls")
+mode_dial = original_19() | group("Camera/Controls")
+dial_cap = original_20() | group("Camera/Controls")
+dial_marker = original_17() | group("Camera/Controls")
+status_light = original_25() | group("Camera/Controls")
+
+# Flash
+# Scale the frame and diffuser around the same point. Set flash_scale to 1 for the original size.
+flash_scale = 1.2
+flash_x = -38
+flash_y = -20
+flash_z = 62
+flash_frame = box(23, 5, 12) | bevel(all, 2, segs=4)
+  | scale(flash_scale, flash_scale, flash_scale)
+  | move(flash_x, flash_y, flash_z)
+  | color(0.55,0.56,0.53)
+  | group("Camera/Flash")
+flash_diffuser = box(19,1,8)
+  | scale(flash_scale, flash_scale, flash_scale)
+  | move(flash_x, flash_y - 3*flash_scale, flash_z)
+  | color(1,0.98,0.89)
+  | group("Camera/Flash")

@@ -1,0 +1,142 @@
+units("mm")
+
+# Original camera parts
+
+def original_12() = box(114, 40, 70) | bevel(all, 7, segs=6) | move(0, 0, 35) | color(0.98, 0.55, 0.105, 1)
+def original_6() = box(112, 39, 9) | bevel(all, 3.8, segs=4) | move(0, 0, 4) | color(0.17, 0.19, 0.225, 1)
+def original_7() = box(114.6, 40.5, 23) | bevel(all, 5, segs=6) | move(0, 0, 62) | color(0.95, 0.93, 0.86, 1)
+def original_14() = box(20, 42, 45) | bevel(all, 5, segs=6) | move(-47, 0, 28) | color(0.21, 0.235, 0.27, 1)
+def original_23() = box(23, 17, 3) | bevel(all, 1, segs=2) | move(0, 0, 74) | color(0.69, 0.7, 0.69, 1)
+def original_24() = cyl(29, 6, segs=80) | rot(-90,0,0) | move(-1, -22, 31) | color(0.14, 0.15, 0.19, 1)
+def original_9() = cyl(27.5, 9, segs=80) | rot(-90,0,0) | move(-1, -29, 31) | color(0.82, 0.81, 0.76, 1)
+def original_10() = cyl(26, 12, segs=80) | rot(-90,0,0) | move(-1, -39, 31) | color(0.175, 0.2, 0.245, 1)
+def original_11() = cyl(24.4, 4, segs=80) | rot(-90,0,0) | move(-1, -47, 31) | color(0.26, 0.285, 0.32, 1)
+def original_1() = cyl(21.3, 1, segs=80) | rot(-90,0,0) | move(-1, -49.5, 31) | color(0.995, 0.59, 0.15, 1)
+def original_4() = cyl(20.3, 1, segs=80) | rot(-90,0,0) | move(-1, -50.5, 31) | color(0.095, 0.105, 0.145, 1)
+def original_16() = sphere(16, segs=64, rings=32) | scale(1,0.28,1) | move(-1, -51, 31) | color(0.11, 0.235, 0.32, 1)
+def original_15() = sphere(11, segs=64, rings=32) | scale(1,0.24,1) | move(-1, -53.6, 31) | color(0.055, 0.12, 0.215, 1)
+def original_13() = sphere(3.2, segs=24, rings=12) | scale(1,0.45,1) | move(-6, -55, 38) | color(0.69, 0.895, 0.96, 1)
+def original_18() = sphere(1.25, segs=16, rings=12) | move(-1, -55.5, 41) | color(0.91, 0.99, 1, 1)
+def original_26() = box(29, 9, 16) | bevel(all, 3, segs=4) | move(35, -20, 62) | color(0.115, 0.14, 0.18, 1)
+def original_27() = box(20, 4, 10) | bevel(all, 1.8, segs=3) | move(35, -24, 62) | color(0.24, 0.34, 0.4, 1)
+def original_21() = box(8, 1, 1.5) | move(31, -26, 65) | color(0.55, 0.72, 0.78, 1)
+def original_2() = revolve([(7,-2), (7,1.0000095), (6.8657379,1.5), (6.4989269,1.8660277), (5.9978542,2)], segs=48) | move(-38, 0, 78) | color(1, 0.255, 0.12, 1)
+def original_3() = cyl(9, 3, segs=48) | move(-38, 0, 75) | color(0.225, 0.23, 0.24, 1)
+def original_19() = cyl(12, 6, segs=64) | move(36, 0, 76) | color(0.165, 0.185, 0.2, 1)
+def original_20() = cyl(10, 0.99999458, segs=64) | move(36, 0, 79.5) | color(0.305, 0.32, 0.34, 1)
+def original_17() = box(1.5, 5, 0.60000271) | move(36, -6, 80.2) | color(1, 0.82, 0.44, 1)
+def original_25() = cyl(2.4, 2, segs=32) | rot(-90,0,0) | move(10, -20.5, 65) | color(0.95, 0.23, 0.12, 1)
+
+# Camera body
+body_shell = original_12() | group("Camera/Body")
+base_plate = original_6() | group("Camera/Body")
+top_cover = original_7() | group("Camera/Body")
+grip = original_14() | group("Camera/Body")
+hot_shoe = original_23() | group("Camera/Body")
+
+# Lens
+lens_mount = original_24() | group("Camera/Lens")
+lens_barrel = original_9() | group("Camera/Lens")
+focus_ring = original_10() | group("Camera/Lens")
+front_ring = original_11() | group("Camera/Lens")
+accent_ring = original_1() | group("Camera/Lens")
+aperture = original_4() | group("Camera/Lens")
+front_element = original_16() | group("Camera/Lens")
+inner_element = original_15() | group("Camera/Lens")
+lens_reflection = original_13() | group("Camera/Lens")
+lens_highlight = original_18() | group("Camera/Lens")
+
+# Viewfinder
+viewfinder_frame = original_26() | group("Camera/Viewfinder")
+viewfinder_glass = original_27() | group("Camera/Viewfinder")
+viewfinder_reflection = original_21() | group("Camera/Viewfinder")
+
+# Controls
+shutter_button = original_2() | group("Camera/Controls")
+shutter_ring = original_3() | group("Camera/Controls")
+mode_dial = original_19() | group("Camera/Controls")
+dial_cap = original_20() | group("Camera/Controls")
+dial_marker = original_17() | group("Camera/Controls")
+status_light = original_25() | group("Camera/Controls")
+
+# Flash
+# Scale the frame and diffuser around the same point. Set flash_scale to 1 for the original size.
+flash_scale = 1.2
+flash_x = -38
+flash_y = -20
+flash_z = 62
+flash_frame = box(23, 5, 12) | bevel(all, 2, segs=4)
+  | scale(flash_scale, flash_scale, flash_scale)
+  | move(flash_x, flash_y, flash_z)
+  | color(0.55,0.56,0.53)
+  | group("Camera/Flash")
+flash_diffuser = box(19,1,8)
+  | scale(flash_scale, flash_scale, flash_scale)
+  | move(flash_x, flash_y - 3*flash_scale, flash_z)
+  | color(1,0.98,0.89)
+  | group("Camera/Flash")
+
+# Cognac leather strap with a dark underside
+strap_width = 14
+strap_thickness = 2
+strap_rise = 317
+strap_depth = 69
+pad_width = 25
+ring_offset = 71.3
+bar_z = 68.75
+def strap_path(t) = (-cos(pi*t)*(ring_offset+116*sin(pi*t)*sin(pi*t)), -2.35+strap_depth*sin(pi*t)*sin(pi*t)+5*sin(2*pi*t)*sin(2*pi*t)*sin(2*pi*t), bar_z+strap_rise*sin(pi*t))
+def path_segment(s,e,n) = [strap_path(s+(e-s)*i/n) for i in range(n+1)]
+def leather(shape) = shape | mat("SaddleLeather",color=(0.56,0.265,0.11),roughness=0.67)
+def dark_leather(shape) = shape | mat("Walnut",color=(0.30,0.115,0.052),roughness=0.77)
+def brass(shape) = shape | mat("Brass",color=(0.85,0.61,0.29),metallic=0.78,roughness=0.29)
+def steel(shape) = shape | mat("Anthracite",color=(0.26,0.28,0.305),metallic=0.72,roughness=0.32)
+
+# Side mounts let the ring bars move freely.
+def strap_mount(s) = box(8.5,9,7) | bevel(all,1.35,segs=4) | cut(cyl(1.95,10,at=(1.15*s,0,0))) | move(59.9*s,0,61)
+left_mount = steel(strap_mount(-1)) | group("Camera/Strap/Hardware")
+right_mount = steel(strap_mount(1)) | group("Camera/Strap/Hardware")
+def strap_ring(s) = extrude2d(rect2d(23,18,r=4,segs=6),-1,1,holes=[rect2d(18,13,r=1.5,segs=6)]) | rot(90,0,0) | move(s*ring_offset,0,61)
+left_ring = brass(strap_ring(-1)) | group("Camera/Strap/Hardware")
+right_ring = brass(strap_ring(1)) | group("Camera/Strap/Hardware")
+
+# The two strap sections join at the neck pad.
+def strap_section(a,b) = sweep(rect2d(strap_width,strap_thickness,r=0.55,segs=3),path_segment(a,b,78),up=(0,1,0))
+left_strap = leather(strap_section(0,0.355)) | group("Camera/Strap/Leather")
+right_strap = leather(strap_section(0.645,1)) | group("Camera/Strap/Leather")
+def pad_profile(b,h,v) = sweep(rect2d(b,h,at=(0,v),r=0.65,segs=3),path_segment(0.34,0.66,88),up=(0,1,0),scales=[0.76,1,1,1,1,1,1,1,1,1,0.76])
+neck_pad = dark_leather(pad_profile(pad_width,4.2,0.15)) | group("Camera/Strap/NeckPad")
+pad_cover = leather(pad_profile(pad_width-1.1,1.5,-2.68)) | group("Camera/Strap/NeckPad")
+
+# Folded tabs, brass rivets, and leather keepers
+def folded_end(s) = sweep(rect2d(strap_thickness,strap_width,r=0.55,segs=3),[(s*ring_offset,-2.35*cos(pi*i/24),bar_z-2.35*sin(pi*i/24)) for i in range(25)]+[(s*ring_offset,2.35,73),(s*(ring_offset+0.12),0.15,81),(s*(ring_offset+0.65),0.45,99)],up=(1,0,0))
+left_tab = leather(folded_end(-1)) | group("Camera/Strap/Leather")
+right_tab = leather(folded_end(1)) | group("Camera/Strap/Leather")
+def rivet(s,h,v) = cyl(1.65,5.5,segs=24,axis=y) | move(s*(ring_offset+v),-1.05,h)
+left_rivet_1 = brass(rivet(-1,76,0)) | group("Camera/Strap/Hardware")
+left_rivet_2 = brass(rivet(-1,87,0.3)) | group("Camera/Strap/Hardware")
+right_rivet_1 = brass(rivet(1,76,0)) | group("Camera/Strap/Hardware")
+right_rivet_2 = brass(rivet(1,87,0.3)) | group("Camera/Strap/Hardware")
+def keeper(s) = extrude2d(rect2d(strap_width+3.4,8,r=2),-3.1,3.1,holes=[rect2d(strap_width+0.7,5.45,r=1.2)]) | move(s*(ring_offset+0.56),-0.8,95)
+left_keeper = dark_leather(keeper(-1)) | group("Camera/Strap/Leather")
+right_keeper = dark_leather(keeper(1)) | group("Camera/Strap/Leather")
+
+# Saddle stitching follows the curve of each leather edge.
+def linen_thread(m) = m | mat("LinenThread",color=(0.94,0.735,0.475),roughness=0.88)
+def stitch(t,l,x,d) = sweep(rect2d(0.44,0.28,at=(x,d)),[strap_path(t),strap_path(t+l)],up=(0,1,0))
+def seam(t,x) = [stitch(t+i*0.0048,0.0032,x,-strap_thickness/2-0.045) for i in range(63)]
+seam_offset = strap_width/2 - 1.55
+left_strap_seam_1 = linen_thread(seam(0.034,-seam_offset)) | group("Camera/Strap/Stitching")
+left_strap_seam_2 = linen_thread(seam(0.034,seam_offset)) | group("Camera/Strap/Stitching")
+right_strap_seam_1 = linen_thread(seam(0.665,-seam_offset)) | group("Camera/Strap/Stitching")
+right_strap_seam_2 = linen_thread(seam(0.665,seam_offset)) | group("Camera/Strap/Stitching")
+def pad_seam(x) = [stitch(0.392+i*0.0071,0.0048,x,-3.47) for i in range(30)]
+outer_pad_seam = linen_thread(pad_seam(pad_width/2-2.2)) | group("Camera/Strap/Stitching")
+inner_pad_seam = linen_thread(pad_seam(-pad_width/2+2.2)) | group("Camera/Strap/Stitching")
+
+# Reinforce the joints where the narrow straps meet the neck pad.
+def pad_rivet(t) = cyl(1.95,6.7,segs=32,axis=y,at=strap_path(t)) | move(0,-0.5,0)
+left_pad_rivet = brass(pad_rivet(0.365)) | group("Camera/Strap/Hardware")
+right_pad_rivet = brass(pad_rivet(0.635)) | group("Camera/Strap/Hardware")
+def end_stitches(t) = [sweep(rect2d(1.85,0.28,at=(k*2.85,-3.47)),[strap_path(t),strap_path(t+0.0007)],up=(0,1,0)) for k in [-3,-2,-1,0,1,2,3]]
+left_end_stitches = linen_thread(end_stitches(0.3915)) | group("Camera/Strap/Stitching")
+right_end_stitches = linen_thread(end_stitches(0.604)) | group("Camera/Strap/Stitching")
