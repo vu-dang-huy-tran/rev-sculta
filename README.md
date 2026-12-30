@@ -33,9 +33,31 @@ Open camera.glb with RevSculta. Find the flash, make it 20% larger
 and save the result in Camera_V2. Leave the original untouched.
 ~~~
 
-Your agent starts RevSculta automatically. RevSculta reads the GLB locally and sends back views and measurements. The agent identifies the parts and edits their Sculta code. RevSculta runs the bundled **Sculta** engine to check the design and export it. You only need one MCP connection.
+Your agent starts RevSculta automatically. RevSculta reads the GLB locally and sends back views and measurements. For the static camera, the agent identifies the parts and edits their Sculta code. RevSculta runs the bundled **Sculta** engine to check the design and export it. You only need one MCP connection.
 
 Open `Camera_V2/Modell.glb` to see the result. Keep `Camera_V2/Modell.sculta` and its project folder for future edits. If you already have a `.sculta` script, you can edit it directly in RevSculta or run it with Sculta.
+
+## Edit animations, rigs and textures
+
+**Use Edit GLB when you want to keep the original scene.** RevSculta 1.1 can edit a GLB or glTF directly. Try the [animated camera](examples/Camera-Motion.glb) with its two-joint flash mechanism and textured diffuser.
+
+~~~text
+Use RevSculta to inspect Camera-Motion.glb. Make the flash rise
+9 mm instead of 6 mm and play the animation twice as fast.
+Keep the rig and UVs, double the horizontal texture tiling on the
+diffuser, and check the new keyframes. Save as Camera-Fast.glb.
+~~~
+
+| What you can change | What RevSculta edits |
+| --- | --- |
+| Animation | Clip name, speed, time offset and existing keyframe values, including morph weights |
+| Rigging | Local joint poses, joint names and up to four skin influences per vertex |
+| Textures | Extract images, replace PNG or JPEG maps, adjust UV scale, offset and rotation |
+| Scene and materials | Node transforms, base color, roughness, metallic and emissive values |
+
+In the desktop app, open the file, choose **Edit GLB**, inspect the source IDs and select an edit. Choose **Add edit** for each change, then **Save GLB copy**. In Codex or Claude Code, the same workflow uses `inspect_gltf`, `edit_gltf` and `extract_texture`. [See the exact operations and limits](docs/Guide.md#edit-a-gltf-scene).
+
+The desktop viewport shows static geometry and base colors. Check motion and texture appearance in a glTF viewer. Rebuilding geometry as Sculta creates a static model and does not transfer the original rig, keyframes or texture mapping to new surfaces.
 
 ## Manual installation
 
@@ -125,7 +147,7 @@ RevSculta reads and processes files locally. **Your agent may send requested pre
 - **Editable shapes** include boxes, cylinders, tubes, revolved profiles and extrusions with holes. For geometry that does not fit, RevSculta can embed triangles or reference OBJ files. Keep any `meshes/` folder with the script.
 - **Editor exports** include GLB, STL, OBJ, 3MF and STEP.
 
-A mesh can lose the original design history and part boundaries. A fused scan may need manual work. If the choice of part is ambiguous, ask the agent to show its selection before saving. Animation, rigging and texture images are outside the current import workflow.
+A mesh can lose the original design history and part boundaries. A fused scan may need manual work. If the choice of part is ambiguous, ask the agent to show its selection before saving.
 
 <details>
 <summary>Desktop screenshots</summary>

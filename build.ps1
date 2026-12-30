@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([switch]$Tests)
+param([switch]$Tests, [switch]$ZipOnly)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 $stageRoot=$null
@@ -33,8 +33,11 @@ try {
         python tests/mcp.py (Join-Path $stage "RevSculta.exe")
         if ($LASTEXITCODE) {throw 'MCP test failed.'}
     }
-    New-Item -ItemType Directory -Force -Path dist/RevSculta | Out-Null
-    Copy-Item -Path (Join-Path $stage "*") -Destination dist/RevSculta -Recurse -Force
+    New-Item -ItemType Directory -Force -Path dist | Out-Null
+    if (-not $ZipOnly) {
+        New-Item -ItemType Directory -Force -Path dist/RevSculta | Out-Null
+        Copy-Item -Path (Join-Path $stage "*") -Destination dist/RevSculta -Recurse -Force
+    }
     Compress-Archive -Path $stage -DestinationPath dist/RevSculta-Windows-x64.zip -CompressionLevel Fastest -Force
 } finally {
     Pop-Location
