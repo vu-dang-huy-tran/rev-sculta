@@ -1,0 +1,19 @@
+.reference/
+.build/
+bin/
+obj/
+dist/
+*.user
+.vs/
+.DS_Store
+.idea/
+*.pdb
+*.pyc
+__pycache__/
+.codex/
+.mcp.json
+Camera_Demo*/
+# Previous local example exports
+Kamera_Blitz/
+Kamera_Lederriemen/
+examples/Kamera*
