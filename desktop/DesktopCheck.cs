@@ -30,7 +30,7 @@ internal static class DesktopCheck
             list.SelectedIndex=4;
             await Task.Delay(180);
             var file=Path.Combine(dir.FullName,"Camera-Flash.sculta");
-            File.Copy(Path.Combine(AppContext.BaseDirectory,"examples","Camera-Flash.sculta"),file);
+            File.Copy(Path.Combine(Engine.Examples,"Camera-Flash.sculta"),file);
             var editor=new CodeEditor(file) { ShowActivated=false,ShowInTaskbar=false };
             editor.Show(home);
             for (int i=0;i<200 && editor.Status.Text?.Contains("27 parts")!=true;i++)

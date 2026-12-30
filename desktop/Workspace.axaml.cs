@@ -17,7 +17,7 @@ internal sealed partial class Workspace : Window
     {
         Patterns=["*.glb","*.gltf","*.obj","*.mesh","*.mesh.xml","*.ply","*.off","*.stl","*.sculta"]
     };
-    static readonly string Sample=Path.Combine(AppContext.BaseDirectory,"examples","Camera.glb");
+    static readonly string Sample=Path.Combine(Engine.Examples,"Camera.glb");
     Model? model, original;
     bool busy;
     sealed record Row(Part Part,string Kind);
