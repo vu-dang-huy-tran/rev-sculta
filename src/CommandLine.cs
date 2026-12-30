@@ -11,6 +11,9 @@ internal static class CommandLine
           RevSculta [file]
           RevSculta --setup FOLDER
           RevSculta --mcp [--root FOLDER]
+          RevSculta --inspect-gltf INPUT [SECTION [INDEX [START [LIMIT [CHANNEL]]]]]
+          RevSculta --edit-gltf INPUT OPERATIONS.json NEW.glb
+          RevSculta --extract-texture INPUT IMAGE_INDEX NEW.png
           RevSculta --convert INPUT OUTPUT_FOLDER [--split] [--mesh-only] [--external]
                       [--ground] [--y-up] [--unit=mm|cm|m|in] [--scale=1]
         """;
@@ -34,6 +37,20 @@ internal static class CommandLine
                 case ["--mcp"]:
                 case ["--mcp","--root",_]:
                     await new McpServer(args.Length==3 ? args[2] : Environment.CurrentDirectory).Run();
+                    return 0;
+                case ["--inspect-gltf",var model,.. var fields] when fields.Length<=5:
+                {
+                    int ReadInt(int i,int fallback)=>fields.Length>i ? int.Parse(fields[i],CultureInfo.InvariantCulture) : fallback;
+                    Console.WriteLine(GltfAsset.Inspect(model,fields.FirstOrDefault()??"summary",
+                        ReadInt(1,-1),ReadInt(2,0),ReadInt(3,20),ReadInt(4,-1)));
+                    return 0;
+                }
+                case ["--edit-gltf",var asset,var operations,var output]:
+                    if(new FileInfo(operations).Length>2_000_000) throw new ArgumentException("Operations file exceeds 2 MB.");
+                    Console.WriteLine(GltfAsset.Edit(asset,File.ReadAllText(operations),output));
+                    return 0;
+                case ["--extract-texture",var sourceFile,var index,var imageFile]:
+                    Console.WriteLine(GltfAsset.Extract(sourceFile,int.Parse(index,CultureInfo.InvariantCulture),imageFile));
                     return 0;
                 case ["--convert",var path,var destination,..]:
                     var options = new Settings();

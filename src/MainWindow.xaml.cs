@@ -35,6 +35,7 @@ public partial class MainWindow : Window
         {
             var imported=await Task.Run(() => Model.Open(path ?? Demo));
             original=imported;
+            AssetButton.IsEnabled=imported.IsGltf;
             loading=true;
             Split.IsChecked=false;
             Ground.IsChecked=false;
@@ -141,6 +142,13 @@ public partial class MainWindow : Window
             Filter="All supported files|*.glb;*.gltf;*.mesh;*.mesh.xml;*.obj;*.stl;*.ply;*.off;*.sculta|3D models|*.glb;*.gltf;*.mesh;*.mesh.xml;*.obj;*.stl;*.ply;*.off|Sculta projects|*.sculta"
         };
         if (dialog.ShowDialog(this)==true) await LoadFile(dialog.FileName);
+    }
+
+    void EditAsset(object sender,RoutedEventArgs e)
+    {
+        if (busy || original?.IsGltf!=true) return;
+        try { new AssetEditor(original.Source) { Owner=this }.ShowDialog(); }
+        catch (Exception ex) { App.Failure(ex); }
     }
 
     async void CreateClicked(object sender, RoutedEventArgs e)
