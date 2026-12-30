@@ -241,9 +241,17 @@ internal record Evaluation(int Count, bool Ok, string Details)
 
 internal static class Engine
 {
+    // macOS keeps native executables and data in separate bundle directories.
+    static bool IsMacBundle => OperatingSystem.IsMacOS() &&
+        Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory).EndsWith(".app/Contents/MacOS", StringComparison.OrdinalIgnoreCase);
+    internal static string Examples => IsMacBundle
+        ? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Resources", "examples"))
+        : Path.Combine(AppContext.BaseDirectory, "examples");
+
     public static async Task<Evaluation> Run(string directory, string script, string? target = null)
     {
-        var engine = Path.Combine(AppContext.BaseDirectory,"engine",OperatingSystem.IsWindows() ? "sculta.exe" : "sculta");
+        var engine = IsMacBundle ? Path.Combine(AppContext.BaseDirectory, "sculta")
+            : Path.Combine(AppContext.BaseDirectory,"engine",OperatingSystem.IsWindows() ? "sculta.exe" : "sculta");
         if (!File.Exists(engine)) throw new FileNotFoundException($"Sculta is missing from {engine}. Extract the entire application package.");
         var utf8 = new UTF8Encoding(false);
         var info = new ProcessStartInfo(engine)
