@@ -1,0 +1,142 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:rev="using:RevSculta" x:Class="RevSculta.Workspace" Title="RevSculta"
+        Width="1200" Height="788" MinWidth="860" MinHeight="620" Background="#F2F5FA" x:ClassModifier="internal"
+        Foreground="#18263F" WindowStartupLocation="CenterScreen" DragDrop.AllowDrop="True">
+    <Window.Styles>
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D5DFEF"/>
+            <Setter Property="Foreground" Value="#1B2C4A"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#3658E8"/>
+            <Setter Property="BorderBrush" Value="#3658E8"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#3154D7"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="Foreground" Value="#5E718E"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#D9E2F0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+        </Style>
+        <Style Selector="CheckBox"><Setter Property="MinHeight" Value="30"/></Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Setter Property="MinHeight" Value="30"/>
+        </Style>
+    </Window.Styles>
+    <Grid RowDefinitions="Auto,*,Auto" Background="#F2F5FA">
+        <Border Background="White" BorderBrush="#DAE3EF" BorderThickness="0,0,0,1" Padding="23,16">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Canvas Width="35" Height="36">
+                        <Path Fill="#3658E8" Data="M17.5,0 L34,9 L17.5,18 L1,9 Z"/>
+                        <Path Fill="#173AB8" Data="M1,11 L16.5,20 L16.5,36 L1,27 Z"/>
+                        <Path Fill="#7696FC" Data="M19,20 L34,11 L34,17 L26,22 L26,25 L34,20 L34,27 L19,36 Z"/>
+                    </Canvas>
+                    <TextBlock Text="RevSculta" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="Mesh to Sculta code" Foreground="#627491" Margin="26,0,10,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="2" Spacing="12" Orientation="Horizontal">
+                    <Button Content="Open file" Click="OpenClicked"/>
+                    <Button Classes="primary" x:Name="Create" Content="Create project  →" Click="CreateClicked"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="1" ColumnDefinitions="*,330" ColumnSpacing="16" Margin="20,18,20,0">
+            <Border Classes="card" Padding="15">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,14">
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                            <TextBlock x:Name="FileTitle" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="Statistics" Classes="caption"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" x:Name="Toggle" Click="ToggleClicked" Content="Sculta code"/>
+                    </Grid>
+                    <Border Grid.Row="1" ClipToBounds="True" CornerRadius="10">
+                        <Grid>
+                            <rev:OrbitView x:Name="Viewport"/>
+                            <StackPanel Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                                <Button Content="+" FontSize="18" HorizontalContentAlignment="Center" Width="40" Padding="4" Click="ZoomIn" ToolTip.Tip="Zoom in"/>
+                                <Button Content="−" FontSize="18" HorizontalContentAlignment="Center" Width="40" Padding="4" Click="ZoomOut" ToolTip.Tip="Zoom out"/>
+                                <Button Content="Fit" HorizontalContentAlignment="Center" Width="40" Padding="4" Click="Fit" ToolTip.Tip="Reset view (F)"/>
+                            </StackPanel>
+                            <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Background="#EDFFFFFF" CornerRadius="6"
+                                    Margin="8,14" Padding="13,8" IsHitTestVisible="False">
+                                <TextBlock Classes="caption" Text="Drag to rotate    ·    Scroll to zoom    ·    Right-drag to pan"/>
+                            </Border>
+                            <TextBox x:Name="Source" IsVisible="False" IsReadOnly="True" AcceptsReturn="True" FontFamily="Menlo,DejaVu Sans Mono,Consolas"
+                                     Background="#F8FAFE" Foreground="#1F3674" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                        </Grid>
+                    </Border>
+                    <TextBlock Grid.Row="2" x:Name="Dimensions" Margin="3,13,0,0" FontSize="13" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Classes="card" Padding="17,15">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="Conversion" FontWeight="SemiBold" FontSize="17" Margin="0,0,0,11"/>
+                        <Grid ColumnDefinitions="*,104" ColumnSpacing="12">
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Units" Classes="caption"/>
+                                <ComboBox x:Name="Units" HorizontalAlignment="Stretch" SelectedIndex="0">
+                                    <ComboBoxItem>Millimeters</ComboBoxItem><ComboBoxItem>Centimeters</ComboBoxItem>
+                                    <ComboBoxItem>Meters</ComboBoxItem><ComboBoxItem>Inches</ComboBoxItem>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Scale" Classes="caption"/>
+                                <TextBox x:Name="ScaleInput" Text="1"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,104" Margin="0,10,0,7">
+                            <TextBlock Text="Source up axis" VerticalAlignment="Center" Classes="caption"/>
+                            <ComboBox Grid.Column="1" x:Name="Axis" HorizontalAlignment="Stretch" SelectedIndex="0">
+                                <ComboBoxItem>Z</ComboBoxItem><ComboBoxItem>Y → Z</ComboBoxItem>
+                            </ComboBox>
+                        </Grid>
+                        <CheckBox x:Name="Ground" Content="Place on ground"/>
+                        <CheckBox x:Name="Recognize" Content="Detect basic shapes" IsChecked="True"/>
+                        <CheckBox x:Name="Embed" Content="Embed meshes as code" IsChecked="True"/>
+                        <CheckBox x:Name="Split" Content="Separate loose parts"/>
+                    </StackPanel>
+                    <Border Grid.Row="1" BorderBrush="#DAE3EF" BorderThickness="0,1,0,0" Margin="0,11,0,5" Padding="0,6,0,0">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <TextBlock x:Name="PartsTitle" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="All" Classes="link" Click="SelectAll"/>
+                            <Button Grid.Column="2" Content="None" Classes="link" Click="SelectNone"/>
+                        </Grid>
+                    </Border>
+                    <ListBox Grid.Row="2" x:Name="Parts" Background="Transparent" BorderThickness="0" Padding="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+                    <TextBlock Grid.Row="3" x:Name="Summary" Classes="caption" Margin="0,8,0,0"/>
+                </Grid>
+            </Border>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="22,7,18,9">
+            <TextBlock x:Name="Status" VerticalAlignment="Center" Classes="caption"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                <Button Classes="link" Content="Load example" Click="LoadExample"/>
+                <Button Classes="link" Content="File info" Click="InfoClicked"/>
+                <Button Classes="link" Content="Set up Codex / Claude" Click="SetupClicked"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

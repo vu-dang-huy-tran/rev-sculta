@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RevSculta</AssemblyName>
+    <RootNamespace>RevSculta</RootNamespace>
+    <Version>1.0.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifiers>linux-x64;linux-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseAppHost>true</UseAppHost>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+    <Compile Include="../src/Import/*.cs;../src/Analysis/*.cs;../src/Conversion/*.cs;../src/CommandLine.cs" />
+    <Content Include="../examples/Camera*;../examples/Halter.glb;../examples/Prisma.mesh" Link="examples/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../docs/Guide.md" Link="Guide.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../engine/LICENSE-sculta.txt" Link="engine/LICENSE-sculta.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../engine/sculta.exe" Condition="'$(RuntimeIdentifier)' == '' and '$(OS)' == 'Windows_NT'" Link="engine/sculta.exe" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../src/Assets/RevSculta.ico" LogicalName="RevSculta.ico" />
+  </ItemGroup>
+</Project>
