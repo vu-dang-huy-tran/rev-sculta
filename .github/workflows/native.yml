@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Publish verified packages as v1.0.0
+        description: Publish verified packages as v1.1.0
         type: boolean
         default: false
       arm_host:
@@ -50,6 +50,10 @@ jobs:
         run: |
           .\build.ps1 -Tests
           python tests/portable.py dist/RevSculta/RevSculta.exe
+          if ($LASTEXITCODE) {throw 'Portable tests failed'}
+          python tests/motion.py dist/RevSculta/RevSculta.exe
+          if ($LASTEXITCODE) {throw 'Animation and skin tests failed'}
+          python tests/materials.py dist/RevSculta/RevSculta.exe
       - name: Build and test the extracted package
         if: runner.os != 'Windows'
         shell: bash
@@ -83,6 +87,8 @@ jobs:
             xvfb-run -a "$app" --check-desktop .build
           fi
           python3 tests/portable.py "$app"
+          python3 tests/motion.py "$app"
+          python3 tests/materials.py "$app"
           python3 tests/mcp.py "$app"
           python3 tests/camera_demo.py "$app"
       - uses: actions/upload-artifact@v7
@@ -120,8 +126,8 @@ jobs:
           if [[ "$ARM_HOST" == macos-15-intel ]]; then
             note=" The Apple Silicon package was cross-built on Intel and checked for ARM64 architecture and valid signatures. It was not run on Apple Silicon."
           fi
-          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "RevSculta 1.0.0 for macOS, Linux and Windows" \
-            --notes "Turn meshes into editable Sculta code with your agent. Includes the native desktop editor, MCP server, Sculta 0.6.0 and camera examples. Choose arm64 for Apple Silicon or ARM Linux. Choose x64 for Intel Macs, x86-64 Linux or Windows. Mac apps are ad-hoc signed and not notarized. Windows builds are unsigned.$note" \
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "RevSculta 1.1.0 · GLB animation, rig and texture editing" \
+            --notes "Edit clips, keyframes, joint poses, skin weights, materials, texture images and UV transforms in a new GLB. Open Camera-Motion.glb and choose Edit GLB or connect your agent through MCP. The viewport shows the static pose and base colors. Sculta reconstruction remains a separate geometry workflow. Restart the MCP client after upgrading. Choose arm64 for Apple Silicon or ARM Linux. Choose x64 for Intel Macs, x86-64 Linux or Windows. Mac apps are ad-hoc signed and not notarized. Windows builds are unsigned.$note" \
             *.tar.gz *.zip SHA256SUMS.txt
 
