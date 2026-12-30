@@ -1,0 +1,102 @@
+name: Build and verify native apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish verified packages as v1.0.0
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'docs/media/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {rid: osx-arm64, os: macos-15}
+          - {rid: osx-x64, os: macos-15-intel}
+          - {rid: linux-x64, os: ubuntu-24.04}
+          - {rid: linux-arm64, os: ubuntu-24.04-arm}
+          - {rid: win-x64, os: windows-2022}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build Windows and run the WPF and MCP tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\build.ps1 -Tests
+          python tests/portable.py dist/RevSculta/RevSculta.exe
+      - name: Build and test the extracted package
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 packaging/build.py ${{ matrix.rid }}
+          mkdir -p .build/check
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            ditto -x -k dist/*.zip .build/check
+            codesign --verify --deep --strict .build/check/RevSculta.app
+            app=.build/check/RevSculta.app/Contents/MacOS/RevSculta
+            "$app" --check-desktop .build
+          else
+            if ! command -v xvfb-run || ! command -v Xvfb || ! command -v xauth; then
+              sudo apt-get update
+              sudo apt-get install -y xvfb xauth
+            fi
+            tar -xzf dist/*.tar.gz -C .build/check
+            app=.build/check/RevSculta/RevSculta
+            xvfb-run -a "$app" --check-desktop .build
+          fi
+          python3 tests/portable.py "$app"
+          python3 tests/mcp.py "$app"
+          python3 tests/camera_demo.py "$app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RevSculta-${{ matrix.rid }}
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main'
+    needs: native
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          pattern: RevSculta-*
+          merge-multiple: true
+      - name: Publish the tested binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: packages
+        run: |
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 5
+          sha256sum *.zip *.tar.gz > SHA256SUMS.txt
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "RevSculta 1.0.0 for macOS, Linux and Windows" \
+            --notes "Turn meshes into editable Sculta code with your agent. Includes the native desktop editor, MCP server, Sculta 0.6.0 and camera examples. Choose arm64 for Apple Silicon or ARM Linux. Choose x64 for Intel Macs, x86-64 Linux or Windows. Mac apps are ad-hoc signed and not notarized. Windows builds are unsigned." \
+            *.tar.gz *.zip SHA256SUMS.txt
+
